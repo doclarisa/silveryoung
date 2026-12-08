@@ -316,6 +316,16 @@ const en = {
     privateNote: "Height and size are only shown to brands, never to the public.",
     photosHeading: "Your photos",
     whoCanSee: "Who can see it:",
+    deletePhoto: "Delete photo",
+    deleteConfirm: "Delete this photo? It will be removed from the site for good.",
+    deleteYes: "Yes, delete it",
+    deleteCancel: "Keep it",
+    deleting: "Deleting…",
+    noPhotos: "You have no photos right now.",
+    deleteErrors: {
+      signedOut: "You were signed out. Please sign in again and try once more.",
+      generic: "Sorry, we couldn’t delete that photo. Please try again in a moment.",
+    },
   },
   member: {
     notFoundTitle: "Member not found",

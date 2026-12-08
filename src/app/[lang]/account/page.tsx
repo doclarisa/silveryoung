@@ -10,6 +10,7 @@ import { ageFromBirthYear, formatHeight } from "@/lib/member-options";
 import { getI18n } from "@/i18n/server";
 import { fmt } from "@/i18n/format";
 import type { Dictionary } from "@/i18n/dictionaries";
+import { DeletePhotoButton } from "./DeletePhotoButton";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
@@ -28,7 +29,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/[lang]/a
 }
 
 async function AccountDetails({ searchParams }: { searchParams: PageProps<"/[lang]/account">["searchParams"] }) {
-  const { t, href } = await getI18n();
+  const { t, href, locale } = await getI18n();
   const user = await getCurrentUser();
   if (!user) redirect(href(`/login?next=${encodeURIComponent(href("/account"))}`));
   const [profile, params] = await Promise.all([getMyProfile(user.id), searchParams]);
@@ -47,7 +48,7 @@ async function AccountDetails({ searchParams }: { searchParams: PageProps<"/[lan
       <p>{fmt(a.signedInAs, { email: user.email })}</p>
 
       {profile ? (
-        <ProfileSummary profile={profile} t={t} />
+        <ProfileSummary profile={profile} t={t} locale={locale} />
       ) : (
         <div className="rounded-2xl bg-silver-100 p-6">
           <p className="text-xl font-semibold">{a.notJoinedTitle}</p>
@@ -58,7 +59,7 @@ async function AccountDetails({ searchParams }: { searchParams: PageProps<"/[lan
         </div>
       )}
 
-      {/* Step 5 adds editing, photo visibility changes and account deletion. */}
+      {/* Step 5 adds editing, photo visibility changes and account deletion. Photos can already be deleted. */}
       <form action={signOut} className="pt-4">
         <button type="submit" className={buttonClasses("secondary")}>
           {t.common.signOut}
@@ -68,7 +69,7 @@ async function AccountDetails({ searchParams }: { searchParams: PageProps<"/[lan
   );
 }
 
-function ProfileSummary({ profile, t }: { profile: MyProfile; t: Dictionary }) {
+function ProfileSummary({ profile, t, locale }: { profile: MyProfile; t: Dictionary; locale: string }) {
   const a = t.account;
   const s = a.status[profile.status];
   const d = profile.details;
@@ -112,6 +113,7 @@ function ProfileSummary({ profile, t }: { profile: MyProfile; t: Dictionary }) {
 
       <section aria-labelledby="photos-heading">
         <h2 id="photos-heading" className="text-2xl font-semibold">{a.photosHeading}</h2>
+        {profile.photos.length === 0 && <p className="mt-3">{a.noPhotos}</p>}
         <ul className="mt-3 grid gap-6 sm:grid-cols-3">
           {profile.photos.map((p) => {
             const kind = kinds[p.kind]?.label ?? p.kind;
@@ -132,6 +134,17 @@ function ProfileSummary({ profile, t }: { profile: MyProfile; t: Dictionary }) {
                   <p className="text-muted">
                     {a.whoCanSee} <strong className="text-ink">{vis[p.visibility]?.label ?? p.visibility}</strong>
                   </p>
+                  <DeletePhotoButton
+                    photoId={p.id}
+                    locale={locale}
+                    t={{
+                      deletePhoto: a.deletePhoto,
+                      deleteConfirm: a.deleteConfirm,
+                      deleteYes: a.deleteYes,
+                      deleteCancel: a.deleteCancel,
+                      deleting: a.deleting,
+                    }}
+                  />
                 </div>
               </li>
             );
